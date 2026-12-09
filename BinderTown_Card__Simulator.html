@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binder Town · Card Deck Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6fb;--pn:#fff;--sf:#eff1f8;--tx:#14192b;--mu:#7a8299;--ac:#6366f1;--ac2:#a855f7;--sh:0 1px 2px rgba(20,25,60,.04),0 10px 30px rgba(20,25,60,.06);--A:#ef5b5b;--G:#3b8cf0;--R:#2fb97a;--S:#9b6cf0;--L:#f0a21c;--ok:#2ec27e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0e18;--pn:#12172a;--sf:#1a2036;--tx:#eceffa;--mu:#8b94b3;--ac:#8185ff;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0e18;--pn:#12172a;--sf:#1a2036;--tx:#eceffa;--mu:#8b94b3;--ac:#8185ff;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Noto Sans Thai",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+button,select,input{font:inherit;color:var(--tx)}button{cursor:pointer}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 24px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:22px;flex:none;box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 45%,transparent)}
+h1{font-size:20px;margin:0;line-height:1.2;letter-spacing:-.01em}.stt{color:var(--mu);font-size:12.5px}.stt i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+.sp{flex:1}.seg{display:flex;gap:2px;background:var(--sf);padding:3px;border-radius:999px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:999px;color:var(--mu);font-weight:500}
+.seg button.on{background:var(--pn);color:var(--tx);box-shadow:var(--sh);font-weight:600}
+.seg button.on[data-m=day]{background:linear-gradient(135deg,#ffc247,#ff7a18);color:#fff;box-shadow:0 4px 14px rgba(255,140,30,.5)}
+.seg button.on[data-m=night]{background:linear-gradient(135deg,#4a4fb0,#232866);color:#fff}
+.ib{border:0;background:var(--sf);height:36px;padding:0 14px;border-radius:999px;font-weight:500}
+.wrap{max-width:1320px;margin:0 auto;padding:8px 24px 40px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.sc{background:var(--pn);border-radius:20px;padding:16px 20px;box-shadow:var(--sh)}.sc .k{color:var(--mu);font-size:12.5px}.sc b{display:block;font-size:30px;line-height:1.2;letter-spacing:-.02em}
+.bar{height:6px;background:var(--sf);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ok);transition:width .3s}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.pn{background:var(--pn);border-radius:24px;padding:20px;box-shadow:var(--sh)}
+h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.ldw{margin-left:auto;min-width:190px;font-size:13px;font-weight:400}.ldw .t{display:flex;justify-content:space-between;color:var(--mu)}.ldw b{font-weight:700}h2 small{color:var(--mu);font-weight:400;font-size:12.5px}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.slot{position:relative;border-radius:18px;background:var(--sf);min-height:184px;padding:12px 8px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s,box-shadow .15s;border:2px solid transparent}
+.slot.f:hover{transform:translateY(-3px);box-shadow:var(--sh)}.slot:not(.f){border:2px dashed color-mix(in srgb,var(--mu) 35%,transparent);background:none}
+.slot.sel{border-color:var(--ac);border-style:solid;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 20%,transparent)}.slot.ov{border-color:var(--ac)}
+.no{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--mu)}
+.x{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;border:0;background:color-mix(in srgb,var(--mu) 25%,transparent);color:var(--tx);line-height:1;padding:0;opacity:.6}.x:hover{opacity:1;background:var(--A);color:#fff}
+.bdg{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px}
+.up{background:#ffc94d;color:#3a2a00}.dn{background:color-mix(in srgb,var(--mu) 40%,var(--pn));color:var(--tx)}
+.art{width:64px;height:88px;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--k) 55%,var(--pn)),color-mix(in srgb,var(--k) 15%,var(--pn)));border:2px solid var(--k);box-shadow:0 8px 24px color-mix(in srgb,var(--k) 35%,transparent);display:grid;place-items:center;font-weight:700;font-size:20px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35);margin-top:10px;flex:none}
+.cA{--k:var(--A)}.cG{--k:var(--G)}.cR{--k:var(--R)}.cS{--k:var(--S)}.cL{--k:var(--L)}
+.stars{color:#f5a623;font-size:11px;letter-spacing:-1px;margin-top:4px}.nm{font-size:12.5px;font-weight:600;margin-top:auto;line-height:1.3}
+.slot em{font-size:11px;color:var(--mu);font-style:normal}.plus{margin:auto;font-size:30px;color:var(--mu);font-weight:300}
+.gr{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.eg{background:var(--sf);border-radius:16px;padding:12px 14px}.eg h3{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:8px}.eg h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k)}
+.er{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:13px}.er span{color:var(--mu)}.er b{white-space:nowrap}
+.empty{color:var(--mu);padding:10px 0}
+.rr{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--sf);opacity:.5}
+.rr.ok{opacity:1;background:color-mix(in srgb,var(--ac) 12%,var(--pn));box-shadow:inset 0 0 0 1.5px var(--ac)}
+.ring{width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),color-mix(in srgb,var(--mu) 25%,transparent) 0);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;position:relative}
+.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--pn)}.ring span{position:relative}
+.rr b{font-size:13px;display:block;line-height:1.3}.rr small{color:var(--mu);font-size:12px;display:block;line-height:1.35}.rr .ms{color:var(--ac);font-weight:600}
+.rt{font-size:11.5px;color:var(--mu);letter-spacing:.08em;text-transform:uppercase;margin:14px 0 8px;font-weight:600}.rt:first-of-type{margin-top:0}
+.lib{position:sticky;top:76px;max-height:calc(100vh - 92px);display:flex;flex-direction:column;padding-bottom:0}
+.lib input[type=search]{flex:none;width:100%;background:var(--sf);border:0;border-radius:14px;padding:10px 14px;outline:none}
+.fl{flex:none;display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;border:0;background:var(--sf);color:var(--mu);border-radius:999px;padding:5px 13px;white-space:nowrap;font-size:13px}
+.chip.on{background:var(--tx);color:var(--bg);font-weight:600}
+#lib{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow-y:auto;margin:12px -6px 0;padding:0 6px 20px;flex:1;min-height:0;align-content:start}
+.it{text-align:left;border:0;background:var(--sf);border-radius:14px;padding:10px;display:flex;gap:9px;transition:transform .12s,box-shadow .12s}
+.it:hover{transform:translateY(-2px);box-shadow:var(--sh)}.it.in{opacity:.5}
+/* รูปการ์ดจาก wiki: ซ้อนบนช่องตัวอักษรย่อ ถ้าโหลดไม่ได้จะกลับไปแสดงตัวอักษรย่อ */
+.art{position:relative;overflow:hidden}.art .ci{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.art.has span{visibility:hidden}
+.it .art{width:34px;height:46px;font-size:13px;margin:0;border-radius:8px;border-width:1.5px;box-shadow:none}
+.it b{font-size:12.5px;display:block;line-height:1.3}.it small{display:block;color:var(--mu);font-size:11.5px;line-height:1.35}.it .tg{font-size:10.5px;opacity:.85}
+.pr{display:flex;gap:2px}
+.ft{text-align:center;color:var(--mu);font-size:12px;padding:10px 0 0}.ft b{color:var(--tx);font-weight:600}
+.mdl{position:fixed;inset:0;background:rgba(5,8,20,.55);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50;padding:16px}.mdl[hidden]{display:none}
+.mbx{background:var(--pn);border-radius:22px;padding:24px;max-width:340px;text-align:center;box-shadow:var(--sh)}.mbx h3{margin:0 0 6px;color:var(--A)}.mbx p{margin:0 0 16px}
+.mbx button{border:0;border-radius:999px;background:var(--ac);color:#fff;padding:9px 30px;font-weight:700}
+#tst{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 18px;border-radius:999px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}#tst.on{opacity:1}
+#mbar{display:none}
+@media(max-width:1100px){.inf{display:none}}
+@media(max-width:900px){main{grid-template-columns:1fr}.lib{position:static;max-height:none}#lib{max-height:70vh}.stats{grid-template-columns:repeat(2,1fr)}.hd,.wrap{padding-left:14px;padding-right:14px}.gr{grid-template-columns:1fr}
+#mbar{display:flex;justify-content:space-around;position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--pn) 88%,transparent);backdrop-filter:blur(14px);z-index:25;font-size:13px;box-shadow:0 -4px 20px rgba(0,0,0,.08)}.wrap{padding-bottom:80px}}
+.wl{font-size:10.5px;color:var(--ac,#4a6cf7);text-decoration:none;font-weight:600}.wl:hover{text-decoration:underline}
+.xs{font-size:12px;line-height:1.45;padding:5px 0;border-top:1px dashed rgba(128,128,128,.3)}.xs:first-of-type{border-top:0}.xs b{display:block;font-size:12.5px}.xs span{opacity:.75}
+</style>
+</head>
+<body>
+<header class="hd"><div class="logo">🃏</div><div><h1>Card Deck Simulator</h1><div class="stt"><i></i><span id="stt"></span></div></div><div class="sp"></div>
+<div class="seg pr" id="pr"></div><div class="seg" id="mode"><button data-m="day">☀ Day</button><button data-m="night">☾ Night</button></div>
+<button class="ib" id="shr">🔗 แชร์</button><button class="ib" id="clr">ล้าง</button><button class="ib" id="th" title="สลับธีม">◐</button></header>
+<div class="wrap">
+<main>
+<div class="col">
+<div class="pn"><h2>สมุดการ์ด <small>คลิกการ์ดทางขวาเพื่อใส่ · ลากเพื่อสลับช่อง</small><div class="ldw" id="ldw"></div></h2><div class="deck" id="deck"></div></div>
+<div class="pn"><h2>ผลรวม Effect <small id="sub"></small></h2><div class="gr" id="eff"></div></div>
+<div class="pn"><h2>Resonance <small>จำนวนใบที่ช่วยชุดแล้ว / ที่ต้องใช้</small></h2><div id="res"></div></div>
+</div>
+<aside class="pn lib"><h2>คลังการ์ด <small id="cnt"></small></h2>
+<input type="search" id="q" placeholder="ค้นหาการ์ด หรือเอฟเฟกต์   ( กด / )">
+<div id="lib"></div></aside>
+</main>
+<div class="ft">เว็บอัปเดตล่าสุดวันที่ <b>24-11-2569</b> · จัดทำโดย <b>CAPY</b> · ข้อมูลการ์ดอยู่ <b id="nc"></b> ใบ</div>
+</div>
+<div id="mbar"></div><div id="tst"></div>
+<div class="mdl" id="mdl" hidden><div class="mbx"><h3>⚠ Load เต็มหรือเกิน</h3><p id="mt"></p><button id="mok">ตกลง</button></div></div>
+<script>
+const RAW=`Sprout|R|1|vi1
+Skitter|A|1|cr1
+Acorn Skitter|A|1|
+Reed Skipper|A|1|bh3.6
+Wisp|S|1|matk1
+Lantern Moth|R|1|lk1
+Clover Sprout|R|1|gt3
+Elder Sprout|R|2|gt4.5,vi2,hp0.4
+Hive Skitter|A|1|
+Thicket Stag|G|2|hp2.8,ms1.4
+Gloom Skitter|A|1|nd2.9
+Pollen Wisp|S|1|
+Thornling|A|1|bd2.1
+Gloom Wisp|S|1|
+Willow Brute|G|2|hp3
+Shrine Firefly|R|1|g3
+Spore Lantern|R|1|ms2.4
+River Wisp|S|1|
+Bloom Crowned Stag|L|5|ms3
+Snipcrab|G|1|
+Fern Thornling|A|1|
+Hex Mote|S|1|mr1.5
+Moss Crab|G|1|
+Rock Skitter|A|1|
+Burrow Skitter|A|1|bh3
+Tide Brute|G|2|hp3.7
+Pebblit|G|1|dr1
+Brute|G|2|
+Moss Brute|G|2|dr1.1
+Copper Pebblit|G|1|ndr3.2
+Hill Hound|A|1|
+Quarry Brute|G|2|dr1.5,bb2
+Dust Wisp|S|1|
+Remnant|S|2|matk2,cdn1
+Copper Brute|G|2|bb4.5,dr0.6
+Field Sprout|R|1|st1
+Prism Shell Sovereign|L|5|dr2
+Plains Skitter|A|1|atk1
+Vale Keeper|S|3|be7.5
+Ash Hound|A|1|
+Field Brute|G|2|dr0.5
+Resin Sprout|R|1|lk1
+Gloom Sprout|R|1|in1
+Tar Thornling|A|1|
+Corrupt Thornling|A|1|
+Sap Wisp|S|1|
+Corrupt Treant|G|2|dr1.1
+Ember Wisp|S|1|
+Pitch Brute|G|2|hp0.8,pen1.5
+Sulfur Skitter|A|1|
+Ember Hound|A|1|
+Magma Pebblit|G|1|
+Salt Pebblit|G|1|
+Vent Wisp|S|1|
+Rune Wisp|S|1|mr2,matk0.5
+Cinder Plume Roc|L|5|atk2
+Bog Crab|G|1|
+Cinder Brute|G|2|bb5.3,dr0.5
+Bog Wisp|S|1|
+Salt Brute|G|2|dr1,ndr4
+Mire Lurker|R|1|ag1
+Peat Crab|G|1|dr1.1
+Reed Lurker|R|1|d2
+Peat Wisp|S|1|
+Lotus Maw Matriarch|L|5|
+Mire Elder|R|2|d3,hp1
+Dusk Skitter|A|1|
+Peat Elder|R|2|gt4.5,hp1,d1.2
+Dusk Remnant|S|2|nd5
+Gate Brute|G|2|dr1
+Dusk Herald|S|3|nd6
+Frost Skitter|A|1|
+Drift Skitter|A|1|cd2
+Frost Wisp|S|1|
+Frost Fang|A|1|
+Tusk Fang|A|1|
+Scree Pebblit|G|1|
+Ice Otter|A|1|
+Rime Brute|G|2|dr1
+Gully Brute|G|2|dr1
+Frost Crab|G|1|ndr3.6
+Ice Wisp|S|1|cdn1
+Brine Crab|G|1|hp1.5
+Floe Wisp|S|1|matk1.1
+Crust Lurker|R|1|vi1
+Aurora Antler Regent|L|5|matk2
+Mere Lurker|R|2|sd9.4
+Gale Wisp|S|1|as1.5
+Steppe Hound|A|1|
+Floe Brute|G|2|
+Storm Harpy|A|1|
+Ward Wisp|G|1|mr2.5,hp0.6
+Kite Harpy|A|1|as1.5
+Sky Wisp|S|1|be3
+Terrace Skitter|A|1|bh3.3
+Storm Remnant|S|2|as0.8
+Chime Wisp|S|1|
+Golden Sentinel|S|2|g4,d2
+Tempest Kite Empress|L|5|as3
+Cloud Brute|G|2|dr1
+Terrace Sentinel|S|2|be6,cdn0.8
+Sky Sentinel|S|3|bf7.6,cr1.3,pen2
+Glass Sprout|R|1|in1
+Vale Sprout|R|1|dx1
+Shard Thornling|A|1|cd2.3
+Wrack Skitter|A|1|
+Void Wisp|S|1|bf3.5
+Glass Crab|G|1|bb2.5
+Abyss Jelly|R|1|hp0.4
+Null Wisp|G|1|mr3,dr0.4
+Vale Remnant|S|2|matk1.2
+Throne Guard|S|2|dr1.2
+Shard Brute|G|2|dr1.2
+Wrack Brute|G|2|hp2.8
+Opal Weaver Queen|L|5|bd6
+Marrow Skitter|A|1|
+Umbral Skitter|A|1|
+Pit Lurker|R|1|ms2.2
+Tallow Wisp|S|1|nd2.9
+Umbral Horror|A|2|cr1,pen1.5
+Depth Brute|G|2|bb4.1
+Marrow Horror|A|2|cr1.4,pen1
+Rust Remnant|S|1|matk1
+Muster Hound|A|1|atk1.1
+Lamp Wisp|S|1|g3
+Vale Warden|L|5|hp4
+Rust Captain|S|2|bf6,dr1
+Barnacle Remnant|G|1|dr1
+Anchor Crab|G|1|
+Gull Harpy|A|1|as1.6
+Drowned Bosun|G|2|be6,hp1
+Straw Thornling|A|1|bh3.4
+Lantern Skitter|S|1|nd3
+Brass Mimic|S|2|g4.4,d1.3
+Anchorjaw Wreckmaw|L|5|dr2.5
+Reed Crane|A|1|
+Coral Pebblit|G|1|
+Hullbreaker Kraken|G|3|bb7,hp1.7
+Paddy Brute|G|2|bb4.3
+Shell Remnant|G|1|bb4.2
+Pearl Wisp|S|1|matk1.2,amp0.8
+Lanternwake Matron|L|5|matk2.2
+Paddy Ox|G|2|hp1.4,dr1
+Coral Brute|A|2|hp1.8
+Bronze Remnant|G|1|ndr3.8
+Kite Drake|A|3|atk2,matk2,nd3
+Coralhorn Bastion|L|5|
+Mirror Merchant|S|1|g3.2
+Vase Lurker|A|1|
+Ammonite Crawler|A|2|pen1.6,cr1,bh2.4
+Coralback Tortoise|G|3|dr1.9
+Compass Wisp|S|1|ms1.8,d0.8
+Drowned Magistrate|L|5|cd10
+Forum Sentinel|S|2|be6.2,cdn0.8
+Thunder Harpy|A|1|
+Sigil Wisp|S|1|mr3.5,amp0.8
+Drowned Senator|S|2|matk1.6,cdn0.8
+Fountain Serpent|S|3|matk2.2,sd4.4
+Tram Remnant|S|1|
+Slag Skitter|A|1|bd2
+Rivet Golem|G|1|dr1
+Plate Turtle|G|1|
+Railstorm Wyrm|L|5|as3.5
+Rail Brute|A|2|bf6.2,cr1
+Hollow Caster|S|1|matk1.2,amp0.8
+Spark Eel|A|2|as1
+Stationmaster Automaton|S|3|cdn1.2,as1.2,bf5
+Furnace Warden|A|2|atk1.6
+Moonpetal Sprout|S|1|nd2.6
+Kilnshell Colossus|L|5|atk2.2
+Crucible Hound|A|2|cr1,cd2,bh2.4
+Glasshouse Mantis|A|1|bh2.7,cr0.4
+Lily Toad|G|1|ag2
+Forge Hermit|S|3|pen2,hp1.7,atk2
+Moonlit Wisp|S|1|mr4.2,matk1.2
+Salt Golem|G|1|dr1.1
+Topiary Knight|G|2|be5.4
+Brine Skitter|A|1|bd2.3
+Kettle Imp|S|1|atk0.8,cdn0.3
+Rake Remnant|A|1|atk1.1
+Bonefin Skitter|A|1|as1.4
+Boiler Brute|A|2|atk1.4
+Silt Lurker|A|1|
+Dry Jelly|A|1|bd0.3
+Saltwight Archon|L|5|dr2.5
+Wreck Remnant|G|1|
+Urchin Pebblit|G|1|
+Dredge Crab|G|2|bb5.1
+Starfish Skitter|G|1|
+Pearl Digger|S|1|d1.1,g2.1
+Mirrortide Siren|L|5|matk2.2
+Abyss Angler|S|3|atk2,sd3.9,nd3.9
+Anemone Thornling|A|1|bd2.4
+Pool Crab|A|1|
+Oyster Mimic|S|1|g3
+Kelp Thornling|G|1|ndr2.7
+Pearl Hound|A|1|cd3.5
+Nacre Pebblit|G|1|ndr3.4
+Mill Otter|A|1|bh2.7,ms0.7
+Sluice Skitter|S|1|
+Cliff Gull|A|1|as1.5
+Barnacle Hulk|G|2|st3,dr0.6,bb1.9
+Canal Eel|A|1|as0.3
+Reed Heron|A|1|
+Rook Crab|S|1|d1.2,bb2.3
+Bone Crawler|A|1|pen2.2
+Storm Petrel|S|1|ms2,as0.7
+Rook Harpy|A|1|cr1.5
+Fossil Remnant|S|1|sd5,d1
+Glass Acolyte|S|1|amp1.5
+Pearl Matriarch|G|3|bb7,g2.9
+Mill Golem|G|2|dx3
+Marrow Leech|A|1|
+Rib Pebblit|G|1|
+Bell Wisp|S|1|mr5,cdn1.2
+Gargoyle Skitter|G|1|dr1.2
+Lock Keeper|S|1|g2.4
+Roc Hatchling|A|2|bf3.3
+Shard Mantis|A|1|cd3.6
+Gate Crab|G|1|
+Spinefall Leviathan|L|5|bf8
+Kelp Lurker|A|1|
+Lock Golem|A|1|bf3.8
+Spine Wyrm|A|3|atk1.9,bf4.6,pen1.7
+Choir Sentinel|S|2|atk1.2,be3.8
+Kelpgate Lockwarden|L|5|
+Bell Warden|G|3|dr1.7,bb5.6,cdn0.9
+Sluice Brute|G|2|dr0.8
+Tide Regent|S|3|atk2.1,cdn1,bf4.3
+Pearlheart Titan|L|5|bf15,bb10,atk4,matk4`;
+const XRAW=`Acorn Skitter|ดาเมจใส่สาย Sprout +6% (★5: +28%)
+Hive Skitter|ดาเมจใส่สาย Thornling +5% (★5: +25%)
+Pollen Wisp|เมื่อสังหารมอน: ฮีล 0.8% Max HP (★5: 3.6%)
+Gloom Wisp|เมื่อสังหารมอน: ฟื้น MP 0.8% Max MP (★5: 4%)
+Willow Brute|เมื่อสังหารมอน: ฮีล 0.4% Max HP (★5: 1.6%)
+River Wisp|เมื่อโจมตีโดน (12%): วิญญาณตีซ้ำ 8% ของดาเมจ (เวท) (★5: 32%)
+Bloom Crowned Stag|Spring Bloom · เมื่อสังหารมอน: ฮีลตัวเองและปาร์ตี้ในระยะ 8 ช่อง 6% Max HP (ทุก 15 วิ) (★5: 15.2%)
+Snipcrab|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 8% (★5: 35.2%)
+Fern Thornling|เมื่อคริ (35%): เลือดไหล 10% ของดาเมจใน 3 วิ (★5: 38%)
+Moss Crab|ลดดาเมจที่ได้รับจากสาย Skitter 6.5% (★5: 28.9%)
+Rock Skitter|ดาเมจใส่สาย Brute +5% (★5: +25%)
+Brute|เมื่อโดนดาเมจ (12%): ลดดาเมจที่ได้รับ 8% นาน 4 วิ (★5: 26%)
+Moss Brute|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 9% ทันที (ทุก 45 วิ) (★5: 34.2%)
+Hill Hound|ดาเมจใส่สาย Pebblit +5% (★5: +25%)
+Dust Wisp|เมื่อสังหารมอน: ฟื้น MP 1% Max MP (★5: 4.6%)
+Prism Shell Sovereign|Prism Ward · เมื่อโดนดาเมจ: ได้โล่ 10% Max HP นาน 8 วิ (ทุก 25 วิ) (★5: 25.2%)
+Vale Keeper|เมื่อสังหารมอน: ฮีล 0.6% Max HP (★5: 2.6%)
+Ash Hound|เมื่อคริ (30%): สปีดตี +4% นาน 5 วิ (★5: +17.2%) · ทุก 8 วิ
+Field Brute|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 15% (★5: 60.2%)
+Tar Thornling|ดาเมจใส่สาย Hound +5% (★5: +25%)
+Corrupt Thornling|ดูดเลือด 0.5% ของดาเมจกายภาพ (★5: 2.5%)
+Sap Wisp|ดาเมจใส่สาย Thornling +6% (★5: +28%)
+Corrupt Treant|เมื่อสังหารมอน: ฮีล 0.7% Max HP (★5: 3.5%)
+Ember Wisp|เมื่อสังหารมอน: ศพระเบิดตีหมู่รอบๆ 1% ของ Max HP ตัวที่ตาย (★5: 3.8%) · ทุก 1 วิ
+Pitch Brute|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 14% (★5: 56%)~ใส่ผู้เล่น: ดาเมจ +0.8% (★5: +2%)
+Sulfur Skitter|ดาเมจใส่สาย Crab +5% (★5: +25%)
+Ember Hound|ดาเมจใส่สาย Remnant +5% (★5: +25%)
+Magma Pebblit|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 7.9% ทันที (ทุก 45 วิ) (★5: 29.1%)
+Salt Pebblit|ลดดาเมจที่ได้รับจากสาย Wisp 6.5% (★5: 28.9%)
+Vent Wisp|เมื่อสังหารมอน: ศพระเบิดตีหมู่รอบๆ 1.1% ของ Max HP ตัวที่ตาย (★5: 4.3%) · ทุก 1 วิ
+Cinder Plume Roc|Phoenix Flame · เมื่อโดนดาเมจขณะ HP < 25%: ฟื้น 15% Max HP + ระเบิดไฟใส่มอนรอบตัว (ทุก 2 นาที) (★5: ฟื้น 40.2%)
+Bog Crab|ลดดาเมจที่ได้รับจากสาย Brute 6.5% (★5: 28.9%)
+Bog Wisp|ดาเมจใส่สาย Lurker +6% (★5: +28%)
+Peat Wisp|ดาเมจใส่สาย Crab +6% (★5: +28%)
+Lotus Maw Matriarch|Lotus Drain · เมื่อสังหารมอน: ดูด HP และ MP 1.5% (★5: 3.9%)~ดูดเลือด 1% ของดาเมจกายภาพ (★5: 4.2%)
+Dusk Skitter|เมื่อคริ (35%): เลือดไหล 13% ของดาเมจใน 3 วิ (★5: 47%)
+Dusk Remnant|เมื่อโจมตีโดน (10%): เป้าโดนดาเมจแรงขึ้น +3% นาน 4 วิ (★5: +10.2%) · ทุก 4 วิ
+Gate Brute|ลดดาเมจที่ได้รับจากสาย Hound 9.2% (★5: 40%)
+Dusk Herald|เมื่อสังหารมอน: ศพระเบิดตีหมู่รอบๆ 2% ของ Max HP ตัวที่ตาย (★5: 7.2%) · ทุก 1 วิ
+Frost Skitter|ดาเมจใส่สาย Crab +6% (★5: +28%)
+Frost Wisp|เมื่อโจมตีโดน (8%): สโลว์เป้า 10% นาน 2 วิ (★5: 30%)
+Frost Fang|ดาเมจใส่สาย Wisp +5% (★5: +25%)
+Tusk Fang|ดาเมจใส่สาย Lurker +5% (★5: +25%)
+Scree Pebblit|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 9% (★5: 38.2%)
+Ice Otter|เมื่อโจมตีโดน (12%): วิญญาณตีซ้ำ 10% ของดาเมจ (เวท) (★5: 40%)
+Rime Brute|ลดดาเมจที่ได้รับจากสาย Wisp 9.2% (★5: 40%)
+Gully Brute|ลดดาเมจที่ได้รับจากสาย Skitter 9.2% (★5: 40%)
+Aurora Antler Regent|Polar Night · เมื่อโจมตีโดน (15%): ตรึงเป้า 1.2 วิ + สโลว์มอนรอบเป้า 20% (★5: 40%) (ไม่ใช้กับ Boss / Mini-boss)
+Steppe Hound|ดาเมจใส่สาย Skitter +5% (★5: +25%)
+Floe Brute|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 11% ทันที (ทุก 45 วิ) (★5: 40.2%)~เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 8% (★5: 32%)
+Storm Harpy|เมื่อโจมตีโดน (10%): สายฟ้าเชนใส่มอนข้างๆ 3 เด้ง 6.4% ของดาเมจ ลดลงทุกเด้ง (★5: 23.2%)
+Storm Remnant|เมื่อโจมตีโดน (10%): สายฟ้าเชนใส่มอนข้างๆ 3 เด้ง 11% ของดาเมจ ลดลงทุกเด้ง (★5: 38.2%)
+Chime Wisp|เมื่อโจมตีโดน (12%): วิญญาณตีซ้ำ 9% ของดาเมจ (เวท) (★5: 34.2%)
+Tempest Kite Empress|Storm Call · เมื่อโจมตีโดน (20%): ฟ้าผ่ามอนรอบเป้าสูงสุด 4 ตัว 60% ของดาเมจ (เวท) (★5: 150%)
+Cloud Brute|ลดดาเมจที่ได้รับจากสาย Remnant 9.2% (★5: 40%)
+Sky Sentinel|ใส่ผู้เล่น: ดาเมจ +1% (★5: +2.6%)
+Wrack Skitter|เมื่อโจมตีโดน (10%): เป้าโดนดาเมจแรงขึ้น +3.6% นาน 4 วิ (★5: +13.2%) · ทุก 4 วิ
+Abyss Jelly|เมื่อสังหารมอน: สปีดวิ่ง +13% นาน 3 วิ (★5: +40%)
+Vale Remnant|เมื่อสังหารมอน: ฮีล 0.5% Max HP (★5: 2.1%)
+Throne Guard|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 7.3% (★5: 30.1%)
+Shard Brute|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 7.3% (★5: 30.1%)
+Wrack Brute|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 6% (★5: 24%)
+Opal Weaver Queen|Web of Fate · เมื่อคริ (50%): ตรึงเป้า 2 วิ + เป้าโดนดาเมจแรงขึ้น +8% นาน 4 วิ (★5: +20%)
+Marrow Skitter|เมื่อคริ (35%): เลือดไหล 12% ของดาเมจใน 3 วิ (★5: 44%)
+Umbral Skitter|เมื่อโจมตีโดน (10%): เป้าโดนดาเมจแรงขึ้น +4% นาน 4 วิ (★5: +14%)
+Umbral Horror|ขณะ HP < 35%: ดาเมจ +8% (★5: +30%)~ใส่ผู้เล่น: ดาเมจ +0.8% (★5: +2.1%)
+Depth Brute|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 11% ทันที (ทุก 45 วิ) (★5: 38.2%)
+Marrow Horror|ขณะ HP < 35%: ดาเมจ +8% (★5: +30%)~ใส่ผู้เล่น: ดาเมจ +0.5% (★5: +1.5%)
+Vale Warden|Warden's Judgment · เมื่อสังหารมอน: สกิลดาเมจครั้งถัดไปแรงขึ้น +40% (ทุก 20 วิ) (★5: +100%)
+Anchor Crab|ลดดาเมจที่ได้รับจากสาย Remnant 9% (★5: 38.2%)
+Anchorjaw Wreckmaw|Anchor Drop · เมื่อโจมตีโดน (12%): สมอทุบเป้าเพิ่ม 40% (★5: 100%) ของดาเมจครั้งนั้น + สตัน 1 วิ (Boss / Mini-boss ไม่โดนสตัน) · ทุก 6 วิ
+Reed Crane|ดาเมจใส่สาย Skitter +6% (★5: +28%)
+Coral Pebblit|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 11% (★5: 42.2%)
+Hullbreaker Kraken|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 12% (★5: 42%)
+Paddy Brute|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 11% ทันที (ทุก 45 วิ) (★5: 38.2%)
+Lanternwake Matron|Lantern Wake · เมื่อสังหารมอน: ตัวเองและปาร์ตี้ในระยะ 8 ช่องฟื้น MP 3% (ทุก 12 วิ) (★5: 8.2%)
+Paddy Ox|เมื่อสังหารมอน: ฮีล 0.5% Max HP (★5: 1.7%)
+Coral Brute|ขณะ HP < 35%: ดาเมจ +9% (★5: +32.2%)
+Coralhorn Bastion|Coral Spines · เมื่อโดนดาเมจ: หนามปะการังแทงมอนรอบตัว 3 ช่อง 4% (★5: 10%) ของ Max HP คุณ (ทุก 3 วิ)~เมื่อโดนดาเมจ (12%): ลดดาเมจที่ได้รับ 7% (★5: 25%) นาน 4 วิ · ทุก 4 วิ
+Vase Lurker|เมื่อโจมตีโดน (10%): เป้าโดนดาเมจแรงขึ้น +3.8% นาน 4 วิ (★5: +14.2%) · ทุก 4 วิ
+Ammonite Crawler|ใส่ผู้เล่น: ดาเมจ +0.8% (★5: +2.2%)
+Coralback Tortoise|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 14% ทันที (ทุก 45 วิ) (★5: 46%)~เมื่อสังหารมอน: ฮีล 0.6% Max HP (★5: 2.2%)
+Drowned Magistrate|Final Verdict · เมื่อโจมตีโดนมอนที่ HP < 30%: ตัดสินเพิ่ม 60% ของดาเมจครั้งนั้น (ทุก 10 วิ) (★5: 150%)
+Thunder Harpy|เมื่อโจมตีโดน (10%): สายฟ้าเชนใส่มอนข้างๆ 3 เด้ง 6.6% ของดาเมจ ลดลงทุกเด้ง (★5: 24.2%)
+Fountain Serpent|เมื่อสังหารมอน: ฮีล 0.7% Max HP (★5: 2.3%)
+Tram Remnant|เมื่อสังหารมอน: ฟื้น MP 1.4% Max MP (★5: 6.2%)
+Plate Turtle|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 11% ทันที (ทุก 45 วิ) (★5: 38.2%)
+Railstorm Wyrm|Rail Surge · เมื่อโจมตีโดน (12%): สปีดตี +8% (★5: +20%) และสปีดวิ่ง +15% นาน 4 วิ (ทุก 10 วิ)
+Spark Eel|เมื่อสังหารมอน: ศพระเบิดตีหมู่รอบๆ 1.4% ของ Max HP ตัวที่ตาย (★5: 5%) · ทุก 1 วิ
+Furnace Warden|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 10% (★5: 36%)
+Kilnshell Colossus|Kiln Guard · เมื่อสังหารมอน: ได้โล่ 6% Max HP นาน 6 วิ (ทุก 10 วิ) (★5: 15.2%)
+Forge Hermit|ใส่ผู้เล่น: ดาเมจ +1% (★5: +2.8%)
+Topiary Knight|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 6.8% ทันที (ทุก 45 วิ) (★5: 24%)
+Boiler Brute|เมื่อสังหารมอน: ศพระเบิดตีหมู่รอบๆ 1% ของ Max HP ตัวที่ตาย (★5: 3.4%) · ทุก 1 วิ
+Silt Lurker|เมื่อโจมตีโดน (10%): เป้าโดนดาเมจแรงขึ้น +3.7% นาน 4 วิ (★5: +14.1%) · ทุก 4 วิ
+Dry Jelly|เมื่อโจมตีโดน (10%): สายฟ้าเชนใส่มอนข้างๆ 3 เด้ง 5% ของดาเมจ ลดลงทุกเด้ง (★5: 18.2%)
+Saltwight Archon|Salt Crust · เมื่อโดนดาเมจ (20%): มอนที่ตีคุณติดเกลือ ตรึง 1.5 วิ และโดนดาเมจแรงขึ้น +10% (★5: +25.2%) นาน 4 วิ (Boss / Mini-boss ไม่โดนตรึง) · ทุก 8 วิ
+Wreck Remnant|ลดดาเมจที่ได้รับจากสาย Lurker 10% (★5: 42%)
+Urchin Pebblit|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 12% (★5: 42%)
+Dredge Crab|เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 10% (★5: 37.2%)
+Starfish Skitter|เมื่อสังหารมอน: สปีดวิ่ง +15% นาน 3 วิ (★5: +45%)~เมื่อสังหารมอน: ฮีล 0.6% Max HP (★5: 1.9%)
+Mirrortide Siren|Siren Song · เมื่อคริ (30%): มอนรอบเป้า 4 ช่องสโลว์ 20% (★5: 40%) และโดนดาเมจแรงขึ้น +8% นาน 3 วิ · ทุก 6 วิ
+Pool Crab|ดาเมจใส่สาย Crab +7.7% (★5: +34.9%)
+Kelp Thornling|เมื่อสังหารมอน: ฮีล 0.2% Max HP (★5: 0.6%)
+Sluice Skitter|เมื่อสังหารมอน: ฟื้น MP 1.6% Max MP (★5: 7.2%)
+Canal Eel|เมื่อโจมตีโดน (10%): สายฟ้าเชนใส่มอนข้างๆ 3 เด้ง 4.7% ของดาเมจ ลดลงทุกเด้ง (★5: 17.1%)
+Reed Heron|ดาเมจใส่สาย Lurker +7.7% (★5: +34.9%)
+Bone Crawler|ใส่ผู้เล่น: ดาเมจ +1.1% (★5: +3.1%)
+Pearl Matriarch|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 14% ทันที (ทุก 45 วิ) (★5: 45.2%)
+Mill Golem|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 11% ทันที (ทุก 45 วิ) (★5: 33%)
+Marrow Leech|ขณะ HP < 35%: ดาเมจ +7.4% (★5: +28.2%)
+Rib Pebblit|ลดดาเมจที่ได้รับจากสาย Skitter 10% (★5: 42%)
+Lock Keeper|เมื่อสังหารมอน: ฟื้น MP 0.4% Max MP
+Roc Hatchling|เมื่อคริ (30%): สปีดตี +5.5% นาน 5 วิ (★5: +19.9%) · ทุก 8 วิ
+Gate Crab|เมื่อโดนดาเมจขณะ HP < 40%: ฮีล 12% ทันที (ทุก 45 วิ) (★5: 42%)
+Spinefall Leviathan|Marrow Bite · เมื่อโจมตีโดน Elite / Mini-boss / Boss (15%): กัดเพิ่ม 30% ของดาเมจครั้งนั้น ไม่สน DEF (ทุก 3 วิ) (★5: 80%)
+Kelp Lurker|เมื่อโจมตีโดน (10%): เป้าโดนดาเมจแรงขึ้น +3.1% (★5: +11.1%) นาน 4 วิ · ทุก 4 วิ~ดาเมจใส่สาย Crab +1.7% (★5: +6.9%)
+Spine Wyrm|ใส่ผู้เล่น: ดาเมจ +0.9% (★5: +2.4%)
+Kelpgate Lockwarden|Floodgate · เมื่อโดนดาเมจขณะ HP < 40%: ฟื้น 15% Max HP (★5: 35%) และล้างสโลว์ / ตรึง (ทุก 60 วิ)~ดูดเลือด 1.3% ของดาเมจกายภาพ (★5: 4.5%)
+Sluice Brute|เมื่อโจมตีโดน (8%): สโลว์เป้า 11% (★5: 34.2%) นาน 2 วิ~เมื่อโดนดาเมจจากมอน: สะท้อนดาเมจกลับ 8.4% (★5: 30%)
+Pearlheart Titan|ดูดเลือด 2% ของดาเมจกายภาพ (★5: 3.6%)`;
+const XF=Object.fromEntries(XRAW.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1).split('~')]}));
+const L={g:'Gold จากมอน',d:'เรทดรอป',sd:'เรทดรอปวิญญาณมอน',hp:'Max HP',bh:'ดาเมจใส่มอนที่ HP > 90%',bd:'ดาเมจใส่มอนที่ติดดีบัฟ',bf:'ดาเมจใส่ Field Boss',be:'ดาเมจใส่ Elite / Mini-boss',nd:'ดาเมจ (เฉพาะกลางคืน)',atk:'ATK',matk:'MATK',amp:'Spell Amp',gt:'เวลา Gathering / ตกปลา',cdn:'คูลดาวน์สกิล',cr:'โอกาสคริ',cd:'ดาเมจคริ',pen:'เจาะเกราะ (ไม่สน DEF / MDEF มอน)',as:'สปีดตี',ms:'สปีดวิ่ง',dr:'ลดดาเมจที่ได้รับ',ndr:'ลดดาเมจที่ได้รับ (กลางคืน)',bb:'ลดดาเมจจาก Boss / Mini-boss',mr:'ต้านเวท',st:'STR',ag:'AGI',vi:'VIT',in:'INT',dx:'DEX',lk:'LUK'};
+const GRP=[['โจมตี','var(--A)',['atk','matk','amp','cr','cd','pen','as','bh','bd','bf','be','nd']],['ป้องกัน','var(--G)',['hp','dr','ndr','bb','mr']],['เศรษฐกิจ','var(--L)',['g','d','sd','gt']],['ยูทิลิตี้','var(--R)',['ms','cdn','st','ag','vi','in','dx','lk']]];
+const FLAT=['st','ag','vi','in','dx','lk'],NEG=['gt','cdn']
+/* ตัวคูณ ★1→★5 วัดจากหน้า wiki: matk/ms/bb=×4, cdn=×3, gt=×3.33, dr=×4.33, hp & สเตตัสแบน≈×4.5 · ค่าที่ยังไม่มีตัวอย่างใช้ ×4 */
+const S5={hp:4.5,dr:13/3,gt:10/3,cdn:3},k5=s=>S5[s]??(FLAT.includes(s)?4.5:4)
+/* ค่า ★5 จริงจากหน้ามอนใน wiki (ใช้แทนการคูณ) — ใบที่ไม่อยู่ในตารางนี้ยังเป็นค่าประมาณ */
+const S5X={'Thicket Stag':{hp:13,ms:5.6},'Elder Sprout':{gt:15,vi:9,hp:1.7},'Quarry Brute':{dr:6.5,bb:8},'Remnant':{matk:8,cdn:3},'Abyss Jelly':{hp:1.8},'Barnacle Hulk':{st:11,dr:2.1,bb:6.6},'Sprout':{vi:8},'Skitter':{cr:4},'Wisp':{matk:4.7},'Reed Skipper':{bh:16},'Hex Mote':{mr:5.1},'Burrow Skitter':{bh:14.2},'Tide Brute':{hp:16.1},'Pebblit':{dr:5},'Copper Pebblit':{ndr:12.1},'Moss Brute':{dr:4.3},'Copper Brute':{bb:16.9,dr:2.2},'Prism Shell Sovereign':{dr:8},'Vale Keeper':{be:29.9},'Field Sprout':{st:8},'Plains Skitter':{atk:4.6},'Field Brute':{dr:2.1},'Resin Sprout':{lk:8},'Gloom Sprout':{in:8},'Mire Lurker':{ag:8},'Corrupt Treant':{dr:4.3},'Pitch Brute':{hp:3.2,pen:3.9},'Rune Wisp':{mr:6,matk:2.1},'Cinder Plume Roc':{atk:8},'Cinder Brute':{bb:20.1,dr:2.1},'Salt Brute':{ndr:15.2,dr:3.8},'Peat Crab':{dr:4.7},'Reed Lurker':{d:10},'Mire Elder':{d:15,hp:3.8},'Peat Elder':{gt:14.9,hp:3.8,d:5.2},'Gate Brute':{dr:3.8},'Drift Skitter':{cd:10},'Rime Brute':{dr:3.8},'Gully Brute':{dr:3.8},'Frost Crab':{ndr:13.2},'Brine Crab':{hp:7.1},'Dusk Remnant':{nd:20.1},'Dusk Herald':{nd:24},'Ice Wisp':{cdn:5},'Choir Sentinel':{atk:4.8,be:13.0},'Bell Warden':{dr:6.1,bb:20.0,cdn:2.9},'Sluice Brute':{dr:2.8},'Tide Regent':{atk:7.3,cdn:3.0,bf:15.9},'Pearlheart Titan':{bf:30.2,bb:20.0,atk:10.0,matk:10.0},'Anemone Thornling':{bd:8.4},'Oyster Mimic':{g:14},'Kelp Thornling':{ndr:9.9},'Pearl Hound':{cd:17.1},'Nacre Pebblit':{ndr:12.1},'Mill Otter':{bh:11.1,ms:2.7},'Cliff Gull':{as:5.9},'Canal Eel':{as:1.1},'Rook Crab':{d:4.4,bb:7.9},'Bone Crawler':{pen:6.2},'Storm Petrel':{ms:8.0,as:2.7},'Rook Harpy':{cr:4.7},'Fossil Remnant':{sd:19.0,d:3.4},'Glass Acolyte':{amp:5.1},'Pearl Matriarch':{bb:23,g:12.1},'Mill Golem':{dx:15},'Bell Wisp':{mr:13,cdn:4.4},'Gargoyle Skitter':{dr:4.4},'Lock Keeper':{g:11},'Spinefall Leviathan':{bf:29.2},'Roc Hatchling':{bf:12.1},'Shard Mantis':{cd:17.2},'Lock Golem':{bf:14.2},'Spine Wyrm':{atk:6.7,bf:17.0,pen:4.5},'Rail Brute':{bf:22.2,cr:3.4},'Kilnshell Colossus':{atk:9.0},'Moonpetal Sprout':{nd:10.2},'Lily Toad':{ag:9},'Moonlit Wisp':{mr:11.0,matk:4.4},'Hollow Caster':{matk:4.4,amp:2.8},'Crucible Hound':{cr:3.0,cd:10,bh:10.0},'Stationmaster Automaton':{cdn:4.0,as:4.0,bf:18.2},'Forge Hermit':{pen:5.6,hp:6.1,atk:7.2},'Spark Eel':{as:3.8},'Furnace Warden':{atk:6.0},'Glasshouse Mantis':{bh:11.1,cr:1.2},'Salt Golem':{dr:4.3},'Topiary Knight':{be:19.0},'Brine Skitter':{bd:8.4},'Saltwight Archon':{dr:8.9},'Dry Jelly':{bd:1.1},'Mirrortide Siren':{matk:9.0},'Pearl Digger':{d:4.3,g:8.5},'Kettle Imp':{atk:3.2,cdn:1.1},'Boiler Brute':{atk:5.0},'Dredge Crab':{bb:17.9},'Rake Remnant':{atk:4.3},'Bonefin Skitter':{as:6.2},'Abyss Angler':{atk:7.2,sd:15.1,nd:14},'Hullbreaker Kraken':{bb:23,hp:6.1},'Paddy Brute':{bb:15.1},'Shell Remnant':{bb:15.0},'Lanternwake Matron':{matk:9.0},'Pearl Wisp':{matk:4.0,amp:2.8},'Paddy Ox':{hp:5.0,dr:4.6},'Coral Brute':{hp:6.6},'Mirror Merchant':{g:16},'Bronze Remnant':{ndr:13.7},'Kite Drake':{atk:7.2,matk:7.2,nd:10.3},'Ammonite Crawler':{pen:4.4,cr:3.0,bh:10.0},'Coralback Tortoise':{dr:7.1},'Compass Wisp':{ms:7.4,d:3.2},'Sigil Wisp':{mr:9.1,amp:3.2},'Railstorm Wyrm':{as:12.7},'Fountain Serpent':{matk:8.2,sd:16.0},'Forum Sentinel':{be:22.2,cdn:2.8},'Drowned Senator':{matk:6.0,cdn:2.8},'Drowned Magistrate':{cd:35.2},'Rivet Golem':{dr:3.8},'Slag Skitter':{bd:7.6},'Storm Remnant':{as:4.0},'Tempest Kite Empress':{as:12.2},'Cloud Brute':{dr:3.8},'Terrace Sentinel':{be:21.2,cdn:2.4},'Sky Sentinel':{bf:28.0,cr:5.3,pen:5.2},'Glass Sprout':{in:8},'Golden Sentinel':{g:16,d:8.0},'Shard Thornling':{cd:11.9},'Glass Crab':{bb:10.1},'Vale Sprout':{dx:8},'Void Wisp':{bf:15.9},'Null Wisp':{mr:8.2,dr:1.6},'Vale Remnant':{matk:5.6},'Throne Guard':{dr:4.8},'Shard Brute':{dr:4.8},'Wrack Brute':{hp:13.2},'Opal Weaver Queen':{bd:24.0},'Marrow Horror':{cr:4.6,pen:3.0},'Tallow Wisp':{nd:12},'Pit Lurker':{ms:9.0},'Umbral Horror':{cr:3.0,pen:3.9},'Depth Brute':{bb:14.1},'Lamp Wisp':{g:15},'Barnacle Remnant':{dr:4.2},'Drowned Bosun':{be:22,hp:3.4},'Lantern Skitter':{nd:12.7},'Rust Captain':{bf:21.2,dr:3.4},'Rust Remnant':{matk:4.6},'Brass Mimic':{g:22,d:5.2},'Straw Thornling':{bh:15.0},'Muster Hound':{atk:5.1},'Vale Warden':{hp:15.2},'Gull Harpy':{as:7.2},'Anchorjaw Wreckmaw':{dr:8.9},'Floe Wisp':{matk:5.1},'Crust Lurker':{vi:8},'Aurora Antler Regent':{matk:9.2},'Mere Lurker':{sd:50.2},'Gale Wisp':{as:6.7},'Kite Harpy':{as:6.7},'Ward Wisp':{mr:6.9,hp:2.2},'Terrace Skitter':{bh:14.9},'Sky Wisp':{be:13},'Bloom Crowned Stag':{ms:10.2},'Lantern Moth':{lk:8},'Clover Sprout':{gt:12},'Gloom Skitter':{nd:12},'Thornling':{bd:9.4},'Willow Brute':{hp:13},'Shrine Firefly':{g:15},'Spore Lantern':{ms:9.6}},CN={A:'Attack',G:'Guard',R:'Growth',S:'Spirit',L:'Legendary'},RN={A:'Valebrook',B:'Ashford',C:'Stormwall',D:'Sanctum',E:'Nacreon'};
+const REG={A:['Hearthland',{hp:6,g:6},{hp:6,d:6}],B:['Emberheart',{atk:5,matk:5},{cd:6,atk:3,matk:3}],C:['Frostbound',{dr:5},{dr:4,hp:8}],D:['Riftsight',{cdn:4,cr:2},{cdn:3,cr:2,sd:15}],E:['Tidebound',{dr:3,atk:3,matk:3},{hp:6,d:4,cdn:2}]};
+const KIN={skitter:['Swarm Instinct',{cr:2}],hound:['Pack Bond',{as:5}],thornling:['Bramble Pact',{bd:8}],brute:['Hide of Giants',{hp:6}],crab:['Shellguard',{},'สะท้อนดาเมจกลับ 12% (เมื่อโดนดาเมจจากมอน)'],pebblit:['Pebble Wall',{dr:3}],sprout:['Deep Roots',{vi:3,st:3}],lurker:['Mire Ambush',{bh:10}],wisp:["Will-o'-Chorus",{matk:5}],remnant:['Echoing Oath',{cdn:4}]};
+const MAS={A:['Crimson',{atk:3,matk:3}],G:['Azure',{dr:3,hp:3}],R:['Verdant',{g:5,d:3,gt:3}],S:['Violet',{cdn:3,cr:1}],L:['Sovereign',{bf:8,hp:4}]},NEED={A:3,G:3,R:3,S:3,L:2};
+const LIM=18,FAMX={'Spore Lantern':'wisp','Lantern Moth':'wisp','Thicket Stag':'brute','Barnacle Hulk':'brute','Abyss Jelly':'wisp','Mire Elder':'lurker','Peat Elder':'lurker','Mirror Merchant':'wisp','Shrine Firefly':'wisp'};
+let rg='A';
+/* ผลกลางวัน/กลางคืนตามที่เห็นในเกม: d=แรงตอนกลางวัน · n=แรงตอนกลางคืน · 0=ไม่มีผล · ใบที่ไม่อยู่ในตารางนี้เดาจากสายพันธุ์ */
+const TA={'Sprout':'d','Clover Sprout':'d','Elder Sprout':'d','Snipcrab':'d','Moss Crab':'d','Bloom Crowned Stag':'d','Wisp':'n','Pollen Wisp':'n','Shrine Firefly':'n','Gloom Wisp':'n','River Wisp':'n','Hex Mote':'n','Skitter':'0','Acorn Skitter':'0','Reed Skipper':'0','Hive Skitter':'0','Thornling':'0','Fern Thornling':'0','Thicket Stag':'0','Willow Brute':'0','Rock Skitter':'0','Burrow Skitter':'0','Tide Brute':'0','Pebblit':'d','Brute':'0','Copper Pebblit':'n','Moss Brute':'0','Hill Hound':'d','Quarry Brute':'0','Dust Wisp':'n','Remnant':'n','Copper Brute':'0','Prism Shell Sovereign':'0','Vale Keeper':'n','Spore Lantern':'n','Field Sprout':'d','Plains Skitter':'d','Ash Hound':'d','Field Brute':'d','Resin Sprout':'d','Gloom Sprout':'n','Tar Thornling':'0','Corrupt Thornling':'0','Sap Wisp':'n','Sulfur Skitter':'0','Corrupt Treant':'0','Pitch Brute':'0','Ember Wisp':'n','Ember Hound':'d','Magma Pebblit':'d','Salt Pebblit':'d','Vent Wisp':'n','Rune Wisp':'n','Cinder Plume Roc':'0','Bog Crab':'d','Cinder Brute':'0','Salt Brute':'0','Bog Wisp':'n','Peat Crab':'d','Mire Lurker':'n','Reed Lurker':'n','Peat Wisp':'n','Lotus Maw Matriarch':'0','Mire Elder':'n','Dusk Skitter':'n','Peat Elder':'n','Dusk Remnant':'n','Gate Brute':'0','Dusk Herald':'n','Frost Skitter':'0','Drift Skitter':'0','Frost Wisp':'n','Frost Fang':'d','Ice Otter':'d','Tusk Fang':'d','Scree Pebblit':'d','Rime Brute':'0','Gully Brute':'0','Frost Crab':'n','Brine Crab':'d','Ice Wisp':'n','Floe Wisp':'n','Crust Lurker':'n','Aurora Antler Regent':'0','Mere Lurker':'n','Steppe Hound':'d','Floe Brute':'0','Storm Harpy':'d','Gale Wisp':'n','Chime Wisp':'n','Kite Harpy':'d','Ward Wisp':'n','Terrace Skitter':'0','Sky Wisp':'d','Storm Remnant':'n','Terrace Sentinel':'n','Gloom Skitter':'n','Lantern Moth':'n','Void Wisp':'n','Null Wisp':'n','Vale Remnant':'n','Throne Guard':'n','Umbral Skitter':'n','Marrow Horror':'n','Umbral Horror':'n','Tallow Wisp':'n','Pit Lurker':'n','Barnacle Remnant':'n','Rust Captain':'n','Rust Remnant':'n','Lamp Wisp':'n','Abyss Jelly':'n','Lantern Skitter':'n','Coral Pebblit':'d','Kite Drake':'d','Coralback Tortoise':'d','Thunder Harpy':'d','Rivet Golem':'d','Plate Turtle':'d','Hullbreaker Kraken':'n','Shell Remnant':'n','Lanternwake Matron':'n','Pearl Wisp':'n','Mirror Merchant':'n','Bronze Remnant':'n','Vase Lurker':'n','Ammonite Crawler':'n','Compass Wisp':'n','Sigil Wisp':'n','Fountain Serpent':'n','Forum Sentinel':'n','Tram Remnant':'n','Drowned Senator':'n','Paddy Brute':'0','Coralhorn Bastion':'0','Paddy Ox':'0','Coral Brute':'0','Railstorm Wyrm':'0','Drowned Magistrate':'0','Slag Skitter':'0','Moonpetal Sprout':'n','Moonlit Wisp':'n','Hollow Caster':'n','Spark Eel':'n','Topiary Knight':'n','Dry Jelly':'n','Pearl Digger':'n','Kettle Imp':'n','Wreck Remnant':'n','Rake Remnant':'n','Silt Lurker':'n','Abyss Angler':'n','Lily Toad':'d','Crucible Hound':'d','Forge Hermit':'d','Salt Golem':'d','Dredge Crab':'d','Urchin Pebblit':'d','Rail Brute':'0','Kilnshell Colossus':'0','Stationmaster Automaton':'0','Furnace Warden':'0','Glasshouse Mantis':'0','Brine Skitter':'0','Saltwight Archon':'0','Mirrortide Siren':'0','Boiler Brute':'0','Starfish Skitter':'0','Bonefin Skitter':'0','Pool Crab':'d','Oyster Mimic':'d','Pearl Hound':'d','Mill Otter':'d','Cliff Gull':'d','Reed Heron':'d','Rook Crab':'d','Rook Harpy':'d','Pearl Matriarch':'d','Rib Pebblit':'d','Gate Crab':'d','Lock Golem':'d','Nacre Pebblit':'n','Canal Eel':'n','Storm Petrel':'n','Fossil Remnant':'n','Glass Acolyte':'n','Marrow Leech':'n','Bell Wisp':'n','Lock Keeper':'n','Kelp Lurker':'n','Spine Wyrm':'n','Choir Sentinel':'n','Bell Warden':'0','Sluice Brute':'0','Tide Regent':'n','Pearlheart Titan':'0','Anemone Thornling':'0','Kelp Thornling':'0','Sluice Skitter':'0','Barnacle Hulk':'0','Bone Crawler':'0','Mill Golem':'0','Gargoyle Skitter':'0','Spinefall Leviathan':'0','Roc Hatchling':'0','Shard Mantis':'0','Kelpgate Lockwarden':'0','Sky Sentinel':'d','Glass Sprout':'d','Golden Sentinel':'d','Glass Crab':'d','Vale Sprout':'d','Anchor Crab':'d','Muster Hound':'d','Gull Harpy':'d','Drowned Bosun':'d','Brass Mimic':'d','Reed Crane':'d','Tempest Kite Empress':'0','Cloud Brute':'0','Wrack Skitter':'0','Shard Thornling':'0','Shard Brute':'0','Wrack Brute':'0','Opal Weaver Queen':'0','Marrow Skitter':'0','Depth Brute':'0','Straw Thornling':'0','Vale Warden':'0','Anchorjaw Wreckmaw':'0'};
+const CARDS=RAW.split('\n').map(l=>{const[n,c,o,s]=l.split('|'),st={};(s||'').split(',').filter(Boolean).forEach(x=>{const m=x.match(/^([a-z]+)([\d.]+)$/);st[m[1]]=+m[2]});
+if(n==='Resin Sprout')rg='B';if(n==='Frost Skitter')rg='C';if(n==='Golden Sentinel')rg='D';if(n==='Barnacle Remnant')rg='E';
+const f=FAMX[n]||n.split(' ').pop().toLowerCase();return{n,c,l:+o,st,x:XF[n]||[],f,r:n==='Tempest Kite Empress'?'C':rg,night:['wisp','remnant','horror','lurker'].includes(f),t:TA[n]||(['wisp','remnant','horror','lurker'].includes(f)?'n':['sprout','crab'].includes(f)?'d':'0')}});
+const BY=Object.fromEntries(CARDS.map(c=>[c.n,c]));
+const $=id=>document.getElementById(id);
+const mk=()=>({slots:Array(9).fill(null),mode:'day',star:5});
+let S={presets:[0,1,2,3,4].map(mk),cur:0,theme:''},sel=null,fc='',fr='',q='';
+try{const j=JSON.parse(localStorage.getItem('bt_deck3'));if(j&&j.presets&&j.presets.length===5)S=Object.assign(S,j)}catch(e){}
+const P=()=>S.presets[S.cur];
+const save=()=>{try{localStorage.setItem('bt_deck3',JSON.stringify(S))}catch(e){}};
+const imgUrl=n=>'https://wiki.bindertowngame.com/img/card/'+n.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.svg',artH=c=>`<div class="art c${c.c}"><span>${ini(c.n)}</span><img class="ci" src="${imgUrl(c.n)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div>`;
+const fmt=(v,s)=>FLAT.includes(s)?Math.round(v):+v.toFixed(1),ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const one=(k,v)=>`${L[k]} ${NEG.includes(k)?'−':'+'}${fmt(v,k)}${FLAT.includes(k)?'':'%'}`;
+const txt=st=>Object.entries(st).map(([k,v])=>one(k,v)).join(' · ')||'เอฟเฟกต์พิเศษ (proc)';
+const fx=c=>[...(Object.keys(c.st).length?[txt(c.st)]:[]),...c.x].join(' · ')||'—',wk=n=>'https://wiki.bindertowngame.com/mob/'+n.toLowerCase().replace(/ /g,'_'),wl=n=>`<a class="wl" href="${wk(n)}" target="_blank" rel="noopener">wiki ↗</a>`;
+const loadOf=p=>p.slots.reduce((a,n)=>a+(n?BY[n].l:0),0);
+function calc(){const D=P(),seen={},tot={},dist=[],info=[],sets=[],day=D.mode==='day';
+D.slots.forEach((n,i)=>{if(!n){info[i]=null;return}const c=BY[n],cnt=seen[n]=(seen[n]||0)+1,echo=[1,.5,.25,0][cnt-1]||0;
+const tm=c.t==='0'?1:((c.t==='n')===!day)?1.4:.85;info[i]={tm,echo};if(cnt==1)dist.push(c);
+for(const s in c.st){if((s==='nd'||s==='ndr')&&day)continue;{const v=(S5X[c.n]&&S5X[c.n][s]!=null?S5X[c.n][s]:c.st[s]*k5(s))*tm*echo;tot[s]=(tot[s]||0)+(FLAT.includes(s)?Math.round(v):Math.round(v*10)/10)}}});
+const add=o=>{sets.push(1);for(const s in o)tot[s]=(tot[s]||0)+o[s]};
+const rc={},kc={},cc={};dist.forEach(c=>{rc[c.r]=(rc[c.r]||0)+1;kc[c.f]=(kc[c.f]||0)+1;cc[c.c]=(cc[c.c]||0)+1});
+for(const r in rc){if(rc[r]>=3)add(REG[r][1]);if(rc[r]>=5)add(REG[r][2])}
+for(const k in kc)if(KIN[k]&&kc[k]>=2)add(KIN[k][1]);
+for(const c in cc)if(cc[c]>=NEED[c])add(MAS[c][1]);
+return{tot,sets,info,load:loadOf(D),rc,kc,cc}}
+function RES(rc,kc,cc){const row=(t,s,h,nd)=>({t,s,h,nd,ok:h>=nd}),G={'Region':[],'Kin':[],'Colour Mastery':[]};
+for(const r in RN){const h=rc[r]||0;if(h<1)continue;G.Region.push(row(`${REG[r][0]} I · ${RN[r]}`,txt(REG[r][1]),h,3));if(h>=3)G.Region.push(row(`${REG[r][0]} II · ${RN[r]}`,txt(REG[r][2]),h,5))}
+for(const k in KIN){const h=kc[k]||0;if(h>=1)G.Kin.push(row(`${KIN[k][0]} · ${k}`,KIN[k][2]||txt(KIN[k][1]),h,2))}
+for(const c in MAS){const h=cc[c]||0;if(h>=1)G['Colour Mastery'].push(row(`${MAS[c][0]} Mastery · ${CN[c]}`,txt(MAS[c][1]),h,NEED[c]))}
+const html=Object.entries(G).filter(([,a])=>a.length).map(([g,a])=>`<div class="rt">${g}</div><div class="gr">`+a.sort((x,y)=>y.ok-x.ok||y.h/y.nd-x.h/x.nd).map(x=>`<div class="rr${x.ok?' ok':''}"><div class="ring" style="--p:${Math.min(100,x.h/x.nd*100)}"><span>${Math.min(x.h,x.nd)}/${x.nd}</span></div><div><b>${x.t}</b><small>${x.s}</small>${x.ok?'':`<small class="ms">ขาดอีก ${x.nd-x.h} ใบ</small>`}</div></div>`).join('')+'</div>').join('');
+$('res').innerHTML=html||'<div class="empty">ใส่การ์ดเพื่อดูความคืบหน้าของชุด</div>'}
+function render(){const D=P(),{tot,sets,info,load,rc,kc,cc}=calc(),n=D.slots.filter(Boolean).length;
+$('deck').innerHTML=D.slots.map((nm,i)=>{const c=BY[nm],f=info[i];return c?`<div class="slot f${sel===i?' sel':''}" data-i="${i}" draggable="true">${f.tm===1?'':`<span class="bdg ${f.tm>1?'up':'dn'}">${f.tm>1?'+40%':'−15%'}</span>`}<button class="x" data-x="${i}" aria-label="ถอด">×</button>${artH(c)}<div class="stars">★★★★★</div><div class="nm">${c.n}</div>${wl(c.n)}${f.echo<1?`<em>Echo ${f.echo*100}%${f.echo?'':' · ไม่ได้ผล'}</em>`:''}<span class="no">${i+1}</span></div>`:`<div class="slot${sel===i?' sel':''}" data-i="${i}"><div class="plus">+</div><span class="no">${i+1}</span></div>`}).join('');
+const gold='+'+fmt(tot.g||0)+'%',drop='+'+fmt(tot.d||0)+'%',pc=Math.min(100,load/LIM*100),lc=load>LIM?'var(--A)':load>=15?'var(--L)':'var(--ok)';
+$('ldw').innerHTML=`<div class="t"><span>Spirit Load</span><b style="color:${load>LIM?'var(--A)':'inherit'}">${load} / ${LIM}</b></div><div class="bar"><i style="width:${pc}%;background:${lc}"></i></div>`;
+const _g=GRP.map(([t,k,ks])=>{const r=ks.filter(s=>tot[s]);return r.length?`<div class="eg" style="--k:${k}"><h3>${t}</h3>${r.map(s=>`<div class="er"><span>${L[s]}</span><b>${NEG.includes(s)?'−':'+'}${fmt(tot[s],s)}${FLAT.includes(s)?'':'%'}</b></div>`).join('')}</div>`:''}).join('');const sp=[...new Set(D.slots.filter(Boolean))].map(n=>BY[n]).filter(c=>c.x.length),spH=sp.length?`<div class="eg" style="--k:var(--L)"><h3>เอฟเฟกต์พิเศษ (ค่า ★1 จาก wiki)</h3>${sp.map(c=>`<div class="xs"><b>${c.n} ${wl(c.n)}</b>${c.x.map(t=>`<span>${t}</span>`).join('<br>')}</div>`).join('')}</div>`:'';const est=[...new Set(D.slots.filter(Boolean))].filter(n=>Object.keys(BY[n].st).length&&!S5X[n]),estH=est.length?`<div class="eg" style="--k:var(--A)"><h3>⚠ ค่า ★5 ประมาณ (ยังไม่ได้ตรวจกับ wiki)</h3><div class="xs"><span>${est.join(' · ')}</span></div></div>`:'';$('eff').innerHTML=_g+spH+estH||'<div class="empty">ยังไม่มีการ์ด — คลิกจากคลังทางขวาได้เลย</div>';
+$('sub').textContent=`★5 · ${D.mode==='day'?'Day':'Night'} (${n}) + Set (${sets.length})`;
+RES(rc,kc,cc);
+$('pr').innerHTML=S.presets.map((p,i)=>`<button class="${i===S.cur?'on':''}" data-p="${i}" title="${p.slots.filter(Boolean).length} ใบ · Load ${loadOf(p)}">${i+1}</button>`).join('');
+$('mbar').innerHTML=`<span>Load <b>${load}/${LIM}</b></span><span>Gold <b>${gold}</b></span><span>ดรอป <b>${drop}</b></span>`;
+document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===D.mode));clk();save()}
+function clk(){const n=P().slots.filter(Boolean).length;$('stt').textContent=`ใส่การ์ดอยู่ ${n} ใบ · Preset ${S.cur+1} · ตอนนี้ ${new Date().toLocaleTimeString('th-TH',{hour12:false})}`}
+function lib(){const used=new Set(P().slots),t=q.toLowerCase();
+const a=CARDS.filter(c=>(!fc||c.c===fc)&&(!fr||c.r===fr)&&(!t||c.n.toLowerCase().includes(t)||fx(c).toLowerCase().includes(t)));
+$('cnt').textContent=`${a.length}/${CARDS.length} ใบ`;
+$('lib').innerHTML=a.map(c=>`<button class="it${used.has(c.n)?' in':''}" data-n="${c.n}" draggable="true">${artH(c)}<div><b>${c.n}${used.has(c.n)?' ✓':''}</b><small class="tg">${CN[c.c]} · ◆${c.l} · ${c.t==='n'?'☾':c.t==='d'?'☀':'—'}</small><small>${fx(c)}</small>${wl(c.n)}</div></button>`).join('')||'<div class="empty">ไม่พบการ์ด</div>'}
+function toast(m){const t=$('tst');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function chips(){$('cc').innerHTML=[['','ทุกสี'],...Object.entries(CN)].map(([k,v])=>`<button class="chip${fc===k?' on':''}" data-c="${k}">${v}</button>`).join('');$('rc').innerHTML=[['','ทุกภูมิภาค'],...Object.entries(RN)].map(([k,v])=>`<button class="chip${fr===k?' on':''}" data-r="${k}">${v}</button>`).join('')}
+function place(name,i){const D=P();if(i==null)i=D.slots.indexOf(null);if(i<0){toast('สมุดเต็ม 9 ช่อง — เลือกช่องที่จะแทนที่ หรือกด × เพื่อถอด');return}D.slots[i]=name;sel=null;render();lib();const l=loadOf(D);if(l>=LIM){$('mt').textContent=l>LIM?`Spirit Load ตอนนี้ ${l}/${LIM} — เกิน ${l-LIM}`:`Spirit Load เต็มแล้ว ${l}/${LIM}`;$('mdl').hidden=false}}
+$('mok').onclick=()=>{$('mdl').hidden=true};
+$('deck').onclick=e=>{if(e.target.closest('a'))return;const x=e.target.closest('[data-x]');if(x){P().slots[+x.dataset.x]=null;render();lib();return}const s=e.target.closest('.slot');if(s){const i=+s.dataset.i;sel=sel===i?null:i;render()}};
+$('lib').onclick=e=>{if(e.target.closest('a'))return;const b=e.target.closest('.it');if(b)place(b.dataset.n,sel)};
+document.addEventListener('dragstart',e=>{const s=e.target.closest&&e.target.closest('.slot.f'),b=e.target.closest&&e.target.closest('.it');const v=s?'s'+s.dataset.i:b?'c'+b.dataset.n:null;if(v)e.dataTransfer.setData('text/plain',v)});
+$('deck').ondragover=e=>{const s=e.target.closest('.slot');if(s){e.preventDefault();document.querySelectorAll('.ov').forEach(x=>x.classList.remove('ov'));s.classList.add('ov')}};
+$('deck').ondragleave=()=>document.querySelectorAll('.ov').forEach(x=>x.classList.remove('ov'));
+$('deck').ondrop=e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();const v=e.dataTransfer.getData('text/plain'),j=+s.dataset.i,D=P();
+if(v[0]==='s'){const i=+v.slice(1);[D.slots[i],D.slots[j]]=[D.slots[j],D.slots[i]];sel=null;render();lib()}else if(v[0]==='c')place(v.slice(1),j)};
+$('pr').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.cur=+b.dataset.p;sel=null;render();lib()}};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){P().mode=b.dataset.m;render()}};
+$('q').oninput=e=>{q=e.target.value;lib()};
+$('clr').onclick=()=>{S.presets[S.cur]=mk();sel=null;render();lib();toast('ล้างพรีเซ็ต '+(S.cur+1)+' แล้ว')};
+$('th').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;save()};
+$('shr').onclick=()=>{const D=P();try{location.hash=(D.mode==='day'?'d':'n')+D.slots.map(n=>'-'+(n?(CARDS.indexOf(BY[n])+1).toString(36):'0')).join('')}catch(e){}
+try{navigator.clipboard.writeText(location.href).then(()=>toast('คัดลอกลิงก์เด็คแล้ว'),()=>toast('คัดลอกลิงก์จากแถบที่อยู่ได้เลย'))}catch(e){toast('คัดลอกลิงก์จากแถบที่อยู่ได้เลย')}};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}});
+S.presets=S.presets.map(p=>({...mk(),...p,star:5,slots:(p.slots||[]).map(n=>BY[n]?n:null).concat(Array(9).fill(null)).slice(0,9)}));
+const hm=(location.hash||'').match(/^#([dn])((?:-[0-9a-z]+){9})$/);
+if(hm){let i=S.presets.findIndex(p=>!p.slots.some(Boolean));if(i<0)i=4;S.presets[i]={slots:hm[2].slice(1).split('-').map(x=>{const v=parseInt(x,36);return v&&CARDS[v-1]?CARDS[v-1].n:null}),mode:hm[1]==='d'?'day':'night',star:5};S.cur=i}
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+$('nc').textContent=CARDS.length;setInterval(clk,1000);
+render();lib();
+</script>
+</body>
+</html>
